@@ -4,6 +4,7 @@ import re
 import shutil
 from pathlib import Path
 from logger import pipeline_logger, validation_logger
+import time 
 
 
 class VideoFactory:
@@ -65,6 +66,19 @@ class VideoFactory:
                 pipeline_logger.error(f"❌ Error running Manim on {file}")
                 continue
 
+            # --- Run Manim with this custom output path (:stopwatch: Timing starts here)
+            start_time = time.time()
+            result = subprocess.run([
+                "poetry", "run", "manim", "-ql", file,
+                "--media_dir", custom_media_dir
+            ])
+            end_time = time.time()
+            elapsed_time = end_time - start_time
+            pipeline_logger.info(f":stopwatch: Time taken to generate {file}: {elapsed_time:.2f} seconds")
+            if result.returncode != 0:
+                pipeline_logger.error(f":x: Error running Manim on {file}")
+                continue
+
             # --- Try to extract Scene class name (supporting Scene, ThreeDScene, etc.)
             with open(file, "r", encoding="utf-8") as f:
                 content = f.read()
@@ -122,4 +136,19 @@ class VideoFactory:
 
         except Exception as e:
             validation_logger.error(f"❌ Failed to count words in {file_path}: {e}")
+            return 0, 0
+
+    # --- Count input text words + estimated tokens (for logging)
+    @staticmethod
+    def count_input_text(input_text: str):
+        """Counts number of words and approximates GPT tokens in a given input text (e.g., user query or prompt)."""
+        try:
+            input_text = input_text.strip()
+            words = input_text.split()
+            word_count = len(words)
+            approx_tokens = int(word_count / 0.75)  # same estimation logic for consistency
+            return word_count, approx_tokens
+
+        except Exception as e:
+            validation_logger.error(f"❌ Failed to count input text stats: {e}")
             return 0, 0

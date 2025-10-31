@@ -65,6 +65,9 @@ async def process_pipeline(generated_files, video: str, audio: str, run_from: st
         db_credentials=Settings.POSTGRES if run_from == "postgres" else None
     )
 
+    pipeline_logger.info("No. of videos saved:", video_bytes_list)
+
+
     pipeline_logger.info(f"🎉 Final video saved at: {output_path}")
     return output_path
 

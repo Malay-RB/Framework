@@ -6,3 +6,7 @@ src/.vscode/
 
 
 output/
+
+src/logs/
+
+src/media/

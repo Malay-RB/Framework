@@ -14,6 +14,7 @@ from main import prepare_files, process_pipeline
 from LLM_Processor.script_factory import ScriptGeneratorFactory
 from LLM_Processor.codeGen_factory import CodeGenerator
 
+
 topicName = ""
 
 
@@ -64,6 +65,10 @@ async def send_to_internal_api(url: str, json_data: str) -> Dict:
 # ================================================================
 @app.post("/search")
 async def search(topic: str = Query(..., description="The topic to generate script for")):
+
+    pipeline_logger.info(f"📩 Received /search request with topic: '{topic}'")
+
+
     """
     1️⃣ Generate storytelling JSON script from Cohere.
     2️⃣ Send to /generate-files-api to create base files.
@@ -291,7 +296,7 @@ async def write_scripts(data: ScriptData):
             "status": "success",
             "message": "Scripts written successfully and video generated.",
             "target_directory": str(latest_folder),
-            "video_result": video_result,
+            # "video_result": video_result,
         }
 
     except Exception as e:

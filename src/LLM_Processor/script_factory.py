@@ -1,7 +1,7 @@
 import cohere
 from abc import ABC, abstractmethod
-
-
+from processor.Manim.video_factory import VideoFactory
+from logger import pipeline_logger
 # === Abstract Base Product ===
 # === Abstract Base Product ===
 class ScriptGenerator(ABC):
@@ -65,6 +65,17 @@ Return only a valid JSON array (no extra text).
         )
         script_json = response.message.content[0].text.strip()
         print("✅ Script generated successfully.")
+        
+    
+        # --- Log input statistics
+        input_words, input_tokens = VideoFactory.count_input_text(script_json)
+        input_summary_msg = (
+            f"🟩 Input received: '{script_json[:80]}{'...' if len(script_json) > 80 else ''}' | "
+            f"Words: {input_words} | Approx. tokens: {input_tokens}"
+        )
+        pipeline_logger.info(input_summary_msg)
+
+
         return script_json
 
 
